@@ -1,0 +1,59 @@
+# ---- Model weights and large binaries (never commit) ----
+*.pt
+*.pth
+*.onnx
+*.engine
+*.mat
+*.pkl
+*.npy
+*.npz
+
+# ---- Video / imagery (never commit) ----
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.gif
+*.jpg
+*.jpeg
+*.png
+*.tif
+*.tiff
+
+# ---- ROS 2 bags and raw sensor dumps (never commit) ----
+*.db3
+*.bag
+*.lvx
+*.lvxraw
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# ---- ROS 2 workspace artefacts ----
+install/
+log/
+
+# ---- Editor / OS ----
+.DS_Store
+*.swp
+*.backup
+*.tracker_backup
+.idea/
+.vscode/
+.claude/
+
+# ---- Run outputs ----
+cache/
+outputs/
+output/

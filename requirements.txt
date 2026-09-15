@@ -1,0 +1,35 @@
+# Runtime dependencies for src/uavtrack, scripts/, sim/ and tools/.
+# Python 3.9+ required.
+#
+# Install the package itself with:  pip install -e .
+# This file exists for environments that prefer a plain requirements pin.
+
+# ---- Core (always needed) ----
+numpy>=1.20.0
+scipy>=1.5.0          # linear_sum_assignment, used by the SORT association
+opencv-python>=4.5.0  # undistortion, video I/O, overlays
+
+# ---- Person detector (scripts/track_*.py without --skip-detection) ----
+# Ultralytics is AGPL-3.0; shipping code that imports it is why this repository
+# is AGPL-3.0. Omit these three if you only run sim/, tests/, or metadata replay.
+ultralytics>=8.0.0
+torch>=1.9.0
+torchvision>=0.10.0
+
+# ---- Plotting (sim/mot_simulator.py, tools/viz/) ----
+matplotlib>=3.3.0
+
+# ---- MAVLink gimbal bring-up (tools/gimbal/) ----
+# Only needed if you are configuring a SIYI A8 mini over a serial link.
+pymavlink>=2.4.0
+
+# ---- Development ----
+pytest>=7.0.0
+sympy>=1.9          # notebooks/ekf_jacobian_derivation.ipynb
+
+# ---- Not required ----
+# ROS 2 bag reading (tools/rosbag/) uses the standard-library sqlite3 and
+# struct modules: no ROS installation and no third-party bag reader is needed.
+#
+# System packages (not pip-installable):
+#   ffmpeg  -- needed by matplotlib's FFMpegWriter in tools/viz/plot_tracks_3d.py

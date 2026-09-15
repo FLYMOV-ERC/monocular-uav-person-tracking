@@ -1,0 +1,5 @@
+frame: x forward, y left, z down (body frame)
+cam: 10 degrees tilted downwards (from forward perspective)
+position: x = 0, y = 0, z = -1
+
+person: x = 11.4, y = 0, z= -1 to 0.7 (1.7m person size)

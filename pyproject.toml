@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "uavtrack"
+version = "0.1.0"
+description = "Monocular person tracking from a moving UAV: ground-plane EKF with propagated platform-pose uncertainty."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "AGPL-3.0-or-later" }
+authors = [{ name = "Eric E. Y. de Lima" }]
+keywords = ["uav", "tracking", "ekf", "monocular", "person-detection", "sort"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+    "Topic :: Scientific/Engineering :: Image Recognition",
+    "Intended Audience :: Science/Research",
+]
+dependencies = [
+    "numpy>=1.20",
+    "scipy>=1.5",
+    "opencv-python>=4.5",
+]
+
+[project.optional-dependencies]
+# The YOLO front end. Ultralytics is AGPL-3.0, which is why this repository is
+# AGPL-3.0 too. Not needed for sim/, tests/, or --skip-detection replay.
+detect = ["ultralytics>=8.0.0", "torch>=1.9.0", "torchvision>=0.10.0"]
+# Plotting for sim/ and tools/viz/.
+viz = ["matplotlib>=3.3.0"]
+# Serial MAVLink for tools/gimbal/.
+gimbal = ["pymavlink>=2.4.0"]
+dev = ["pytest>=7.0", "sympy>=1.9", "jupyter>=1.0"]
+
+[project.urls]
+Homepage = "https://github.com/FLYMOV-ERC/monocular-uav-person-tracking"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

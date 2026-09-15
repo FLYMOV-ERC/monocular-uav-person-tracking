@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the dissertation it accompanies."
+title: "Monocular person tracking from a moving UAV"
+abstract: >-
+  Reference implementation of Chapter 6 of the master's dissertation "Object
+  Detection and Tracking Using an Unmanned Aerial Vehicle": monocular person
+  tracking from a freely manoeuvring quadrotor, using a ground-plane ray
+  intersection and an extended Kalman filter whose innovation covariance
+  propagates the uncertainty of the camera pose.
+type: software
+authors:
+  - given-names: "Eric Ezequiel Yoshida"
+    family-names: "de Lima"
+    affiliation: "Instituto Tecnológico de Aeronáutica (ITA)"
+license: AGPL-3.0-or-later
+repository-code: "https://github.com/FLYMOV-ERC/monocular-uav-person-tracking"
+references:
+  - type: thesis
+    title: "Object Detection and Tracking Using an Unmanned Aerial Vehicle"
+    thesis-type: "Master's thesis"
+    authors:
+      - given-names: "Eric Ezequiel Yoshida"
+        family-names: "de Lima"
+    institution:
+      name: "Instituto Tecnológico de Aeronáutica (ITA)"
+    year: 2026

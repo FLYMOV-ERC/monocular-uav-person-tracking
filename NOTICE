@@ -1,0 +1,112 @@
+monocular-uav-person-tracking
+Copyright (c) 2025 Eric E. Y. de Lima
+
+This product is licensed under the GNU Affero General Public License v3.0 or
+later. See the LICENSE file for the full text.
+
+================================================================================
+Why AGPL-3.0
+================================================================================
+
+The person-detection front end (src/uavtrack/detector.py, and the tracking
+scripts that use it) imports Ultralytics YOLO, which is distributed under
+AGPL-3.0. Code that links against an AGPL-3.0 library must itself be released
+under AGPL-3.0, so that is the licence of this repository as a whole.
+
+If you replace the Ultralytics detector with your own -- the interface is narrow,
+a single class returning bounding boxes -- the remainder of this work is the
+author's own and can be relicensed by the author on request.
+
+================================================================================
+Third-party dependencies
+================================================================================
+
+None of the following are redistributed here; they are installed from PyPI at the
+user's own discretion. Their licences are listed because they determine what you
+may do with a work that combines them.
+
+Required at runtime
+-------------------
+  NumPy                 >= 1.20     BSD-3-Clause
+  SciPy                 >= 1.5      BSD-3-Clause
+  OpenCV (opencv-python) >= 4.5     Apache-2.0
+                                    (the opencv-python wheels bundle FFmpeg and
+                                     other components under their own terms;
+                                     see the opencv-python project)
+
+Optional, for the person detector  [pip install ".[detect]"]
+------------------------------------------------------------
+  Ultralytics           >= 8.0      AGPL-3.0-only   <-- the reason for this file
+  PyTorch (torch)       >= 1.9      BSD-3-Clause
+  torchvision           >= 0.10     BSD-3-Clause
+
+Optional, for plotting  [pip install ".[viz]"]
+-----------------------------------------------
+  Matplotlib            >= 3.3      Matplotlib licence (PSF-based, BSD-compatible)
+
+Optional, for the gimbal tools  [pip install ".[gimbal]"]
+----------------------------------------------------------
+  pymavlink             >= 2.4      LGPL-3.0-or-later
+
+Optional, for development  [pip install ".[dev]"]
+--------------------------------------------------
+  pytest                >= 7.0      MIT
+  SymPy                 >= 1.9      BSD-3-Clause
+  Jupyter               >= 1.0      BSD-3-Clause
+
+Standard library only
+---------------------
+  The ROS 2 bag readers in tools/rosbag/ use sqlite3 and struct from the Python
+  standard library. No ROS installation and no third-party bag library is needed.
+
+System components (not installed by pip)
+----------------------------------------
+  FFmpeg                            LGPL-2.1-or-later / GPL-2.0-or-later
+                                    depending on the build. Needed by
+                                    Matplotlib's FFMpegWriter in
+                                    tools/viz/plot_tracks_3d.py.
+
+================================================================================
+Algorithms and prior work
+================================================================================
+
+The data-association stage follows SORT:
+
+  A. Bewley, Z. Ge, L. Ott, F. Ramos, B. Upcroft, "Simple Online and Realtime
+  Tracking", IEEE ICIP, 2016.
+
+It is an independent implementation written for this work, not a derivative of
+the reference SORT code; no third-party SORT source is vendored here.
+
+The detector architecture is YOLO:
+
+  J. Redmon, S. Divvala, R. Girshick, A. Farhadi, "You Only Look Once: Unified,
+  Real-Time Object Detection", IEEE CVPR, 2016, in the current Ultralytics
+  implementation.
+
+The detector used in the dissertation was trained on the union of three public
+aerial person-detection datasets -- VisDrone, SARD and HERIDAL. Each carries its
+own licence and terms of use, granted by its respective authors. Neither those
+datasets nor any model trained on them is distributed here.
+
+================================================================================
+Data and attribution
+================================================================================
+
+The UBADRON platform, its LiDAR-inertial navigation stack and the raw flight
+recordings behind Chapter 6 belong to the UBADRON team at the Chair of Flight
+Guidance and Air Transport, Technische Universitat Berlin (UBASWARM project,
+internal designation FF / project_faf2).
+
+This repository does contain derived products of those recordings, and states so
+rather than leaving it implicit: a per-frame pose series (altitude_agl,
+position_enu, velocity_enu, quaternion) under data/telemetry/, the rosbag2
+manifests under data/rosbag_metadata/, and hand-surveyed ground-truth geometry
+under data/stationary/. They are published with the author's permission, covering
+his own tracker work. The raw imagery, video, rosbags, the LiDAR point-cloud map
+of the hall and the manual ground-truth annotations are not redistributed. See
+README.md and data/README.md for the full accounting.
+
+The tracker code in this repository is the author's own contribution, written
+during a three-month research stay with that team. The work sits within the
+FlyMov Engineering Research Center (ITA / Embraer / FAPESP).
