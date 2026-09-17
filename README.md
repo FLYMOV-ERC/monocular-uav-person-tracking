@@ -59,7 +59,9 @@ Measured against a LiDAR-referenced manual ground truth over a real indoor
 flight, the tracker reaches a median ground-plane error of 1.43 m with the target
 in view, against a floor of 1.05 m for the unfiltered single-frame lift. The full
 numbers, their caveats, and the reporting regimes they depend on are in the
-dissertation; this repository is the code, not the results.
+dissertation; this repository is the code, not the results. The scripts that
+computed them are kept, as a provenance record, in
+[`experiments/cap6-board-revision/`](experiments/cap6-board-revision/).
 
 ---
 
@@ -185,6 +187,9 @@ tests/                 pytest; runs against the shipped telemetry sample
 notebooks/             SymPy derivation of the extrinsic Jacobian
 docs/                  conventions, the pipeline, undistortion, frame history
 data/                  a few small non-visual artefacts; see data/README.md
+experiments/
+  cap6-board-revision/ the scripts behind the real-flight numbers of Section 6.3;
+                       need the non-redistributed flight data (see its README)
 ```
 
 ### Where to start reading
