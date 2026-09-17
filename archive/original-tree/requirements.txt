@@ -1,0 +1,33 @@
+# Requirements for run_pipeline_external_video.py
+# Python 3.8+ required
+
+# Core dependencies
+numpy>=1.20.0
+opencv-python>=4.5.0
+
+# YOLO and object detection
+ultralytics>=8.0.0  # For YOLO model inference (yolo command)
+torch>=1.9.0  # Required by ultralytics
+torchvision>=0.10.0  # Required by ultralytics
+
+# ROS2 bag processing (SQLite format)
+# No external dependencies needed - uses built-in sqlite3 module
+
+# Video and visualization
+matplotlib>=3.3.0  # For 3D visualization and map generation
+ffmpeg-python>=0.2.0  # For video encoding (alternative: ensure ffmpeg is installed on system)
+
+# SORT tracking algorithm dependencies
+scipy>=1.5.0  # For linear assignment in SORT
+scikit-learn>=0.24.0  # For Kalman filter utilities (optional but recommended)
+filterpy>=1.4.5  # For Kalman filter implementation in SORT
+
+# Data handling
+Pillow>=8.0.0  # Image processing (used by OpenCV)
+
+# Optional but recommended
+tqdm>=4.50.0  # Progress bars for long operations
+
+# System requirements (not pip installable):
+# - ffmpeg: Install via system package manager (brew install ffmpeg on macOS, apt-get install ffmpeg on Ubuntu)
+# - Python 3.8 or higher
