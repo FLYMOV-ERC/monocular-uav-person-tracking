@@ -1,0 +1,19 @@
+# Data / media / weights — kept local, never committed (TU Berlin flight data stays private)
+data/
+output/
+*.bag
+*.db3
+*.lvx
+*.pcd
+*.ply
+*.npy
+*.npz
+*.pt
+*.pth
+*.mp4
+*.avi
+*.jpg
+*.png
+*.gif
+__pycache__/
+*.pyc

@@ -32,3 +32,7 @@ For provenance, not to be run as is: paths are relative to the workspace layout,
 and nothing here ships the data it reads. The flight recordings, video, the
 annotation files and the detector weights stay out, as described in
 `data/README.md`. The notebook's embedded figures are simulation plots only.
+
+`../june-2026-export/` keeps the README and .gitignore of the first standalone
+export of this code (June 2026), whose other files are all identical to files
+already in this repository.
