@@ -3,10 +3,10 @@
 
 Same detector, same intrinsics, same extrinsics as ``track_stationary.py``, but
 the EKF is switched off entirely and each foot pixel is lifted independently by
-the ray/plane intersection of Eq. (6.4).  Running the two side by side isolates
-what the recursive filter actually buys over the raw single-frame geometry --
-the comparison Table 6.1 makes for the flight data, where the per-frame lift
-reaches a median of 1.05 m and the end-to-end tracker 1.43 m.
+the ray/plane intersection.  Running the two side by side shows what the
+recursive filter adds to the single-frame geometry.  On the flight data, the
+projection of hand-annotated foot pixels has a median error of 1.05 m, and the
+complete tracker 1.27 m.
 
 Writes ``backprojected_points.csv`` with one row per detection
 (``frame, det_id, time_s, u, v, X, Y, Z, valid``) and an annotated video.

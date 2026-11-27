@@ -11,20 +11,18 @@ predict each track forward, score detections against predicted boxes by IoU, and
 solve the assignment with the Hungarian algorithm.  What differs from stock SORT
 is what sits behind each track: not a box-space Kalman filter but the
 ground-plane EKF of :mod:`uavtrack.ekf`, whose measurement is the foot pixel and
-whose innovation covariance carries the platform-pose uncertainty (Eq. 6.10).
-Multi-target operation is therefore exactly "one per-target filter per confirmed
-track", as Section 6.3.1 puts it.
+whose innovation covariance carries the platform-pose uncertainty.
+So for several targets there is one filter per confirmed track.
 
 Track lifetime and the open-loop horizon
 ----------------------------------------
 ``max_age`` is the number of consecutive frames a track may coast on prediction
 alone before it is deleted.  It is the discrete form of the hold time
-``tau_gap`` of Section 6.2.3: once it expires the stale velocity is discarded,
-and the next detection starts a fresh track initialised by ray/plane
-intersection rather than being fused into an extrapolated state.  Section 6.3.2
-records why this matters -- propagating a constant-velocity model unchecked
-across the long detection gaps left by the platform's yaw sweeps was what
-produced the superseded 4.3 m median error.
+``tau_gap``.  Once it expires the old velocity is discarded, and the next
+detection starts a new track initialized by ray/plane intersection instead of
+being fused into an extrapolated state.  This matters: in an earlier version of
+the analysis, running the constant-velocity model without measurements through
+the long detection gaps of the yaw turns gave a median error of 4.3 m.
 """
 
 from __future__ import annotations

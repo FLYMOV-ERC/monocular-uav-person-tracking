@@ -8,17 +8,17 @@ prose; the two must be kept in step.
 
 Frames
 ------
-World ``W``  -- ENU: ``x`` East, ``y`` North, ``z`` Up.  ``z`` is the vertical
+World ``W``:   ENU, ``x`` East, ``y`` North, ``z`` Up.  ``z`` is the vertical
                axis, so ``camera_center[2]`` is a height.
-Body ``B``   -- FLU: ``x`` forward, ``y`` left, ``z`` up.  This is the frame the
+Body ``B``:    FLU, ``x`` forward, ``y`` left, ``z`` up.  This is the frame the
                navigation quaternion rotates into the world frame.
-Optical ``O``-- OpenCV: ``x`` right, ``y`` down, ``z`` forward along the optical
+Optical ``O``: OpenCV, ``x`` right, ``y`` down, ``z`` forward along the optical
                axis.  Pixels come from ``u = fx X/Z + cx``.
 
-Camera mount (TU Berlin UBADRON, Chapter 6, "Experimental Platform")
--------------------------------------------------------------------
-The camera sits in an underslung pod **0.21 m below the body origin** and is
-pitched **10 degrees down** from the horizontal.  In the FLU body frame this is
+Camera mount (TU Berlin UBADRON)
+--------------------------------
+The camera sits in a pod 0.21 m below the body origin and is pitched
+10 degrees down from the horizontal.  In the FLU body frame this is
 ``offset_body = (0, 0, -0.21)`` metres and a positive ``pitch_deg`` of 10.
 
 The rotation chain, body to optical, is
@@ -74,7 +74,7 @@ R_BODY_TO_OPTICAL_LEVEL = np.array(
     ]
 )
 
-#: Downward tilt of the camera pod, degrees (Chapter 6, Experimental Platform).
+#: Downward tilt of the camera pod, degrees.
 DEFAULT_CAMERA_PITCH_DEG = 10.0
 
 #: How far the optical centre sits *below* the body origin, metres.
@@ -221,7 +221,7 @@ def camera_extrinsics(
     R_body_to_world:
         3x3 rotation taking body (FLU) vectors into the world frame.
     mount:
-        Camera mount; defaults to the Chapter 6 platform (0.21 m below the body
+        Camera mount; defaults to the UBADRON platform (0.21 m below the body
         origin, pitched 10 degrees down).
     """
     mount = mount or CameraMount()
@@ -255,7 +255,7 @@ def camera_extrinsics_from_telemetry(
         ``z = ground_z`` instead (``-0.56`` m for the TU Berlin sports-hall
         recordings; see ``docs/conventions.md``).
     mount:
-        Camera mount; defaults to the Chapter 6 platform.
+        Camera mount; defaults to the UBADRON platform.
 
     Returns
     -------

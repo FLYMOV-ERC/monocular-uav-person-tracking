@@ -9,7 +9,7 @@ the filter against a known standoff.
 
 The measurement source is either the YOLO detector (``--weights``) or a replay
 of pre-computed detections from a metadata JSONL (``--skip-detection``).  The
-trained weights of Chapter 6 are not distributed; see the README.
+trained weights used on the flight data are not distributed (see the README).
 
 Example
 -------
@@ -146,8 +146,7 @@ def parse_args(argv=None) -> argparse.Namespace:
         "--extrinsics-cov",
         type=Path,
         help="6x6 pose covariance Sigma as a JSON array or a .npy file "
-        "(rotation block first). Omit to disable the extrinsic term of "
-        "Eq. 6.10.",
+        "(rotation block first). Omit to disable the extrinsic term.",
     )
 
     parser.add_argument("--debug-visual", action="store_true", help="Extra overlay.")

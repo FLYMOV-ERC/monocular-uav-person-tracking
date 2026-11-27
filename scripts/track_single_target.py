@@ -3,17 +3,17 @@
 
 The minimal readable version of the chain: one detection, one EKF, no data
 association.  Where ``track_multi_target.py`` indexes the camera pose by frame
-number, this script does the thing Section 6.2.5 actually describes:
+number, this script synchronizes the pose in time:
 
 1. read each frame's capture timestamp,
 2. subtract a fixed camera latency ``tau`` (the capture-to-timestamp delay),
-3. interpolate the platform pose to that corrected instant -- position
-   linearly, attitude by SLERP of the unit quaternions, which respects the
-   geometry of SO(3).
+3. interpolate the platform pose to that corrected instant, the position
+   linearly and the attitude by SLERP of the unit quaternions, which respects
+   the geometry of SO(3).
 
 A pose paired with a mis-synchronised frame injects a spurious apparent motion
 of the target, so this step is a prerequisite for the extrinsic-aware
-covariance of Eq. (6.10) to reflect real pose uncertainty rather than a timing
+covariance to reflect real pose uncertainty rather than a timing
 artefact.  Sweeping ``--latency`` and watching the mean innovation norm in the
 CSV is the practical way to find ``tau`` for a new rig.
 

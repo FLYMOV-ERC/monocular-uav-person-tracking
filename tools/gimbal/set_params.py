@@ -23,9 +23,9 @@
    the parameters it *would* write and exits.
 
 The defaults below are the values the TU Berlin rig needed for a SIYI A8 mini
-talking MAVLink Gimbal v2 to a PX4 autopilot.  They are recorded here because
-this is otherwise undocumented tribal knowledge -- not because they are right
-for every airframe.  Check them against your own autopilot's parameter
+talking MAVLink Gimbal v2 to a PX4 autopilot.  They are written down here because
+this is poorly documented elsewhere, not because they are right for every
+airframe.  Check them against your own autopilot's parameter
 reference before use.
 
 After writing, the script optionally exercises the mount with

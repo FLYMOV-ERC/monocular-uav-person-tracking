@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Animate the tracks and the platform in 3D, from a detections JSON.
 
-Regenerates the trajectory figures of Chapter 6 without any imagery: a world
+Draws trajectory figures without any imagery: a world
 view, a top view and a side view of the lifted target positions, with the
 platform's trail alongside.
 

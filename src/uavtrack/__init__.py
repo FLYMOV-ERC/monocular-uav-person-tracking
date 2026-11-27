@@ -1,10 +1,9 @@
-"""uavtrack -- monocular person tracking from a moving UAV.
+"""uavtrack: monocular person tracking from a moving UAV.
 
-The reference implementation of Chapter 6 of Eric E. Y. de Lima's master's
-dissertation at ITA: a ground-constrained extended Kalman filter that tracks a
-walking person from a single calibrated camera on a freely manoeuvring
-quadrotor, with the platform's own pose uncertainty propagated into the
-innovation covariance.
+A ground-constrained extended Kalman filter that tracks a walking person from a
+single calibrated camera on a quadrotor, with the uncertainty of the platform
+pose propagated into the innovation covariance.  First developed for Eric E. Y.
+de Lima's master's dissertation at ITA.
 
 Module map
 ----------

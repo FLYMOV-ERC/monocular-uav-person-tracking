@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Extract an MP4 from the image messages of a ROS 2 bag, without ROS.
 
-Completes the no-ROS story: with this and ``extract_telemetry.py``, a reader
-handed only a rosbag can reconstruct both inputs the tracker needs -- the video
-and ``telemetry_sync.json``.
+With this and ``extract_telemetry.py``, someone who has only a rosbag can
+rebuild both inputs the tracker needs, the video and ``telemetry_sync.json``,
+without ROS.
 
 The repository ships no rosbag of its own (the recordings are TU Berlin flight
 data and are not redistributed); only the bags' ``metadata.yaml`` manifests are

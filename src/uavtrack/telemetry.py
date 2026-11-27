@@ -14,14 +14,13 @@ It is a JSON array, one entry per video frame:
 
 This module turns that into an :class:`~uavtrack.geometry.Extrinsics` per frame,
 applying the camera mount of :mod:`uavtrack.frames`.  It is the navigation
-branch of Figure 6.1: without it the moving-platform half of Chapter 6 cannot be
-reproduced.
+branch of the pipeline, needed for every result on the moving platform.
 
 Two access paths are offered.  :meth:`TelemetryPoseProvider.get_extrinsics`
 looks the pose up by frame index (the file is already frame-aligned).
 :meth:`TelemetryPoseProvider.get_extrinsics_at_time` interpolates between
-samples -- position linearly, attitude by SLERP -- which is the temporal
-synchronisation of Section 6.2.5 and is what you want when the frame timestamps
+samples (position linearly, attitude by SLERP), which is the time
+synchronization of the method and what you want when the frame timestamps
 have been shifted by a camera latency.
 """
 
@@ -69,7 +68,7 @@ class TelemetryPoseProvider:
         telemetry_path:
             Path to ``telemetry_sync.json``.
         mount:
-            Camera mount; defaults to the Chapter 6 platform (0.21 m below the
+            Camera mount; defaults to the UBADRON platform (0.21 m below the
             body origin, pitched 10 degrees down).
         use_altitude_agl:
             When ``True`` (default) the ``altitude_agl`` field is used as the
@@ -163,7 +162,7 @@ class TelemetryPoseProvider:
         return extrinsics
 
     def get_extrinsics_at_time(self, timestamp_s: float) -> Extrinsics:
-        """Camera extrinsics at an arbitrary instant (Section 6.2.5).
+        """Camera extrinsics at an arbitrary instant.
 
         Position is interpolated linearly, attitude by SLERP of the unit
         quaternions, which respects the geometry of SO(3).  Clamps to the first

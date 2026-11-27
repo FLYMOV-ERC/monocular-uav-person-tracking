@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Render an annotated video and a top-down map from a detections JSON.
 
-Reproduces the qualitative figures of Chapter 6 from your own footage: boxes
+Makes qualitative figures from your own footage: boxes
 coloured by track ID, the 3D position of each detection printed on the frame,
 and a separate animated map of the platform and the tracks.
 
 Input is the detections JSON written by ``scripts/track_multi_target.py``; the
-schema is documented in ``docs/pipeline.md``. **This repository ships no footage
-to run it on** -- the flight recordings are TU Berlin data and are not
+schema is documented in ``docs/pipeline.md``. This repository has no footage to
+run it on, because the flight recordings are TU Berlin data and are not
 redistributed (see ``data/README.md``).
 
 Both outputs default to a filename in the current directory

@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """Build ``telemetry_sync.json`` from a ROS 2 bag, without installing ROS.
 
-This is the navigation branch of the pipeline (Figure 6.1) reduced to its
-essentials: pure ``sqlite3`` plus ``struct``. A rosbag2 ``.db3`` is an ordinary
+This is the navigation branch of the pipeline reduced to the minimum: pure ``sqlite3`` plus ``struct``. A rosbag2 ``.db3`` is an ordinary
 SQLite database, so the two topics the tracker needs can be read and decoded
 directly, on any machine, with no ROS 2 and no third-party bag library.
 
 Topics decoded (both overridable on the command line):
 
-* ``/fmu/out/distance_sensor`` -- PX4 rangefinder, gives altitude above ground.
-* ``/kiss/aspnpvt``            -- the navigation solution: ENU position,
+* ``/fmu/out/distance_sensor``: PX4 rangefinder, gives altitude above ground.
+* ``/kiss/aspnpvt``: the navigation solution, ENU position,
   velocity and body-to-world attitude quaternion.
 
 Output contract

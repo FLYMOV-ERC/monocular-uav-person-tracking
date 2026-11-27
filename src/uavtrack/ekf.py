@@ -1,25 +1,27 @@
 """Extended Kalman filter for a ground-constrained target seen by a moving camera.
 
-This is the estimator of Chapter 6.  The state is the target's planar position
+The state is the target's planar position
 and velocity on the ground plane,
 
-    x = [X, Y, Vx, Vy]^T                                     (Eq. 6.1)
+    x = [X, Y, Vx, Vy]^T
 
-propagated with a constant-velocity, white-acceleration model (Eq. 6.2).  The
+propagated with a constant-velocity, white-acceleration model.  The
 measurement is the *foot pixel* of the detection, predicted through the pinhole
-projection of the ground point ``[X, Y, z_ground]`` (Eq. 6.3).
+projection of the ground point ``[X, Y, z_ground]``.
 
-The distinguishing feature is the innovation covariance (Eq. 6.10):
+The main difference from a standard filter is the innovation covariance:
 
     S = H P H^T + J_ext Sigma J_ext^T + R_cam
 
 whose middle term propagates the 6-DoF uncertainty ``Sigma`` of the platform
 pose into the filter.  Set ``EKFConfig.extrinsics_cov`` to enable it; leave it
-``None`` for the "pose off" ablation of Section 6.3.3.  On the flight data of
-that section, dropping the term takes the mean NIS to 3.4e4 against a consistent
-value of 2; that measurement belongs to the recordings, which are not
-redistributed here.  ``sim/mot_simulator.py`` measures the same mechanism on
-synthetic data -- see the README for the numbers it actually produces.
+``None`` to run the filter without it.  On the flight data, without the term
+and without a gate, the mean NIS is 77.8 against a consistent value of 2.  Those
+recordings are not redistributed here.  ``sim/mot_simulator.py`` shows the same
+effect on synthetic data, and the README gives its results.
+
+:meth:`EKFTracker.step` adds a chi-square gate on the NIS and the
+re-initialization rule used on the flight data.
 """
 
 from __future__ import annotations
@@ -36,7 +38,7 @@ logger = logging.getLogger(__name__)
 
 
 def isotropic_pose_covariance(sigma_pose: float) -> np.ndarray:
-    """``Sigma = sigma_pose^2 I_6``, the constant isotropic model of Sec. 6.2.4.
+    """``Sigma = sigma_pose^2 I_6``, the constant isotropic model.
 
     The first three entries are the rotational perturbation (rad), the last
     three the translational one (m).  Isotropy is a modelling convenience, not a
@@ -118,7 +120,7 @@ class EKFTracker:
     def reset(self, pixel_uv: Tuple[float, float], extr: Extrinsics) -> bool:
         """Initialise the state by ray/ground intersection of one foot pixel.
 
-        This is Eq. (6.4).  Velocity is set to zero with a large covariance so
+        This is the ray/plane intersection.  Velocity is set to zero with a large covariance so
         that the first measurements dominate.  Returns ``False`` (leaving the
         filter untouched) when the ray does not meet the ground ahead of the
         camera.
@@ -149,7 +151,7 @@ class EKFTracker:
     # --------------------------------------------------------------- predict
 
     def predict(self, dt: float) -> None:
-        """Constant-velocity prediction with white-acceleration noise (Eq. 6.2)."""
+        """Constant-velocity prediction with white-acceleration noise."""
         if not self.initialized:
             return
         if dt <= 0.0:
@@ -198,7 +200,7 @@ class EKFTracker:
         return np.array([u, v], dtype=float), np.array([X_c, Y_c, Z_c], dtype=float)
 
     def _measurement_jacobian(self, extr: Extrinsics, pc: np.ndarray) -> np.ndarray:
-        """Exact analytic ``H`` (2x4) of Eq. (6.7).
+        """Exact analytic measurement Jacobian ``H`` (2x4).
 
         Only the two planar coordinates of the state reach the pixel (the height
         is fixed by the ground-plane constraint and the velocities enter only
@@ -221,7 +223,7 @@ class EKFTracker:
     def innovation_covariance(
         self, extr: Extrinsics, pc: np.ndarray, H: np.ndarray
     ) -> np.ndarray:
-        """``S = H P H^T + J_ext Sigma J_ext^T + R_cam`` (Eq. 6.10)."""
+        """``S = H P H^T + J_ext Sigma J_ext^T + R_cam``."""
         R_meas = np.diag([self.cfg.sigma_meas_u**2, self.cfg.sigma_meas_v**2])
         S = H @ self.covariance @ H.T + R_meas
         if self.cfg.extrinsics_cov is not None:
@@ -347,7 +349,7 @@ class EKFTracker:
 def compute_extrinsics_jacobian(
     intr: CameraIntrinsics, pc: np.ndarray
 ) -> np.ndarray:
-    """Extrinsic Jacobian ``J_ext`` (2x6) of Eq. (6.9).
+    """Extrinsic Jacobian ``J_ext`` (2x6).
 
     ``pc`` is the target point expressed in the optical frame.  The pose
     perturbation is ordered ``[delta_theta (3), delta_t (3)]``, so the left

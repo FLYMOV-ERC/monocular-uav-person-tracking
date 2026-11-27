@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reusable ROS 2 bag reader built on sqlite3 -- no ROS installation required.
+"""ROS 2 bag reader built on sqlite3, with no ROS installation needed.
 
 A rosbag2 ``.db3`` file is an ordinary SQLite database: a ``topics`` table and a
 ``messages`` table holding CDR-serialised payloads. This module opens it
@@ -12,7 +12,7 @@ purpose-built decoder in ``extract_telemetry.py``, which understands the exact
 message layouts of this campaign.
 
 Note the frame convention: ``DroneState.position_ned`` holds the PX4 local
-position, which is NED (x North, y East, z Down) -- *not* the ENU used
+position, which is NED (x North, y East, z Down), not the ENU used
 everywhere in ``uavtrack``. ``extract_telemetry.py`` reads the ASPN topic, which
 is already ENU. See ``docs/conventions.md``.
 """

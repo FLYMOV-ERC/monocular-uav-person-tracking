@@ -3,25 +3,24 @@
 
 This is the one executable in the repository that a reader without the flight
 recordings, without the trained detector and without a GPU can run to see the
-estimator of Chapter 6 actually work.  It wires
+estimator work.  It wires
 
     ObjectSimulator  ->  YOLOSimulator  ->  uavtrack.EKFTracker
 
 into a loop: a target moves at constant velocity, a synthetic detector projects
 it through the real intrinsics and distortion coefficients, and the shipped EKF
 consumes the resulting pixel.  The filter under test is the *same class* the
-tracking scripts use -- ``uavtrack.ekf.EKFTracker`` -- not a re-implementation,
+tracking scripts use, ``uavtrack.ekf.EKFTracker``, not a re-implementation,
 so what the simulation validates is what ships.
 
-The platform is deliberately not static: it translates and yaws, so the
-world-to-optical transform changes every step and the extrinsic Jacobian
-(Eq. 6.9) is exercised.
+The platform is not static: it translates and yaws, so the world-to-optical
+transform changes at every step and the extrinsic Jacobian is used.
 
 Platform-pose error
 -------------------
 The pose the filter is given is *not* the pose the measurement was generated
 from.  The simulator keeps a true platform pose, projects the target through it
-to synthesise the pixel, and hands the filter a separately perturbed pose -- the
+to synthesize the pixel, and gives the filter a separately perturbed pose, the
 "navigation solution".  Without that separation there is no pose error for the
 extrinsic term to absorb and the ablation below measures nothing.
 
@@ -39,8 +38,8 @@ Default run, printing the error and NIS summary::
 
     python sim/mot_simulator.py --no-plot
 
-The "pose off" ablation of Section 6.3.3, which drops the middle term of
-Eq. (6.10) while leaving the pose error in place::
+Without the extrinsic term (the middle term of S), with the pose error still
+present::
 
     python sim/mot_simulator.py --no-plot --pose-off
 """
@@ -95,7 +94,7 @@ def rotation_from_rotvec(v: np.ndarray) -> np.ndarray:
 def perturb_extrinsics(extr: Extrinsics, xi: np.ndarray) -> Extrinsics:
     """Apply the ``se(3)`` left-perturbation ``xi`` to a world-to-optical pose.
 
-    ``xi`` is ``[delta_theta (3), delta_t (3)]`` -- rotation first, the ordering
+    ``xi`` is ``[delta_theta (3), delta_t (3)]``, rotation first, the ordering
     a 6x6 ``Sigma`` must use.  The transform becomes ``exp(xi^) T``, so
 
         R' = dR R,      t' = dR t + delta_t,
@@ -177,7 +176,7 @@ def parse_args(argv=None) -> argparse.Namespace:
         "--yaw-rate",
         type=float,
         default=2.0,
-        help="Platform yaw rate, deg/s (Chapter 6's yaw sweeps in miniature).",
+        help="Platform yaw rate, deg/s (a small version of the yaw turns in the flights).",
     )
     parser.add_argument(
         "--camera-pitch-deg",
@@ -245,7 +244,7 @@ def parse_args(argv=None) -> argparse.Namespace:
         action="store_true",
         help=(
             "Drop the extrinsic term from S, keeping the pose error itself "
-            "(the Section 6.3.3 ablation)."
+            "(the ablation)."
         ),
     )
     parser.add_argument(
@@ -254,7 +253,7 @@ def parse_args(argv=None) -> argparse.Namespace:
         help=(
             "Feed the raw simulated pixel to the filter instead of undistorting "
             "it first. With non-zero --dist-coeffs this shows what the "
-            "plumb-bob step of Section 6.2.2 is worth."
+            "undistortion step is worth."
         ),
     )
     parser.add_argument("--seed", type=int, default=0, help="RNG seed.")

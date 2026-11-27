@@ -3,10 +3,10 @@
 Two measurement sources are provided:
 
 ``YOLODetector``
-    Wraps an Ultralytics YOLO model.  The detector used in Chapter 6 is a
-    YOLOv11-small trained on the union of VisDrone, SARD and HERIDAL
-    (14,783 labelled aerial images, one ``person`` class).  **Those weights are
-    not distributed with this repository** -- see the README.  Point
+    Wraps an Ultralytics YOLO model.  The detector used on the flight data is a
+    YOLO11 small model trained on the union of VisDrone, SARD and HERIDAL
+    (14,783 labelled aerial images, one ``person`` class).  Those weights are
+    not distributed with this repository (see the README).  Point
     ``weights_path`` at your own checkpoint, or at a stock ``yolo11s.pt``, which
     also emits COCO class 0 = person.
 
@@ -16,10 +16,9 @@ Two measurement sources are provided:
     the weights and without a GPU.
 
 Both yield a :class:`Measurement` whose ``feet`` field is the *foot pixel*: the
-mid-bottom of the bounding box, ``[(x1 + x2) / 2, y2]``.  The chapter states
-this rule in prose rather than as a numbered equation; Section 6.2.2 of the
-dissertation is explicit that it is a heuristic stand-in for the true
-ground-contact point, offset from it by a few tens of pixels in practice.
+mid-bottom of the bounding box, ``[(x1 + x2) / 2, y2]``.  It only approximates
+the point where the person touches the floor, and in practice it is a few tens
+of pixels away from it.
 """
 
 from __future__ import annotations
@@ -273,7 +272,7 @@ def parse_bbox(value) -> Optional[BBox]:
 
 
 def bbox_bottom_center(bbox: BBox) -> Pixel:
-    """Foot pixel: horizontal midpoint of the box, lower edge (Section 6.2.2).
+    """Foot pixel: horizontal midpoint of the box, lower edge.
 
     The box centroid is deliberately *not* used: it floats with the target's
     apparent height and does not lie on the ground plane, so it cannot be lifted

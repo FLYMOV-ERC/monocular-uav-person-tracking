@@ -1,22 +1,21 @@
 #!/usr/bin/env python3
-"""Multi-target person tracking from a moving UAV -- the flagship entry point.
+"""Multi-target person tracking from a moving UAV, the main entry point.
 
-Runs the complete chain of Figure 6.1 over a recorded video:
+Runs the complete chain over a recorded video:
 
     YOLO detection
-      -> plumb-bob undistortion of the foot pixel        (Section 6.2.2)
-      -> ray/ground-plane intersection                    (Eq. 6.4)
-      -> SORT association (IoU + Hungarian)               (Section 6.3.1)
+      -> plumb-bob undistortion of the foot pixel
+      -> ray/ground-plane intersection
+      -> SORT association (IoU + Hungarian)
       -> one ground-plane EKF per track, with the platform-pose covariance
-         propagated into the innovation                   (Eq. 6.10)
+         propagated into the innovation covariance
       -> annotated video and a per-frame detections JSON
 
 Two camera-pose sources are supported, selected with ``--mode``:
 
 ``moving``
     A synchronised telemetry file produced by
-    ``tools/rosbag/extract_telemetry.py``.  This is the flight case of
-    Chapter 6.
+    ``tools/rosbag/extract_telemetry.py``.  This is the flight case.
 
 ``stationary``
     A surveyed ``position.txt``.  This is what made the separate
@@ -90,8 +89,8 @@ class DetectionCache:
     The key covers the video, the pose source and the weights, plus the mtimes
     of the first two, so the cache invalidates when any input changes.  This is
     what makes it practical to re-tune the filter: detection is the expensive
-    stage (Section 6.2.6 puts the detector two to three seconds behind a live
-    20 Hz stream on a laptop GPU), the EKF is not.
+    stage (on our laptop GPU it ran two to three seconds behind a live 20 Hz
+    stream), the EKF is not.
     """
 
     def __init__(self, cache_dir: Path):
@@ -492,7 +491,7 @@ def parse_args(argv=None) -> argparse.Namespace:
     flt.add_argument(
         "--pose-off",
         action="store_true",
-        help="Drop the extrinsic term of Eq. 6.10 entirely (the ablation).",
+        help="Remove the extrinsic term from the innovation covariance.",
     )
     flt.add_argument(
         "--max-age",

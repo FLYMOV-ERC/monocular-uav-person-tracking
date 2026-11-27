@@ -5,13 +5,13 @@ world-to-optical rotation and translation as explicit arguments.  The frame
 conventions themselves (ENU world, FLU body, the camera mount) live in
 :mod:`uavtrack.frames` and are documented once in ``docs/conventions.md``.
 
-Notation follows the dissertation (Chapter 6):
+Notation:
 
-* ``R_wc`` -- rotation from the world frame to the optical frame,
-  written :math:`\\bm{R}^{wo}_k` in the text.
-* ``t_wc`` -- the matching translation, :math:`\\bm{t}^{wo}_k`, so that a world
+* ``R_wc``: rotation from the world frame to the optical frame,
+  :math:`\\bm{R}^{wo}_k`.
+* ``t_wc``: the matching translation, :math:`\\bm{t}^{wo}_k`, so that a world
   point maps to the optical frame as ``p_o = R_wc @ X_w + t_wc``.
-* ``camera_center`` -- the optical centre expressed in the world frame,
+* ``camera_center``: the optical center expressed in the world frame,
   :math:`\\bm{C}^{\\mathcal{W}} = -\\bm{R}^{wo\\top}\\bm{t}^{wo}`.
 """
 
@@ -115,7 +115,7 @@ def build_world_to_camera(
     The rotation must be supplied explicitly; this function applies no mount
     convention of its own.  Use :func:`uavtrack.frames.world_to_optical` (or
     :func:`uavtrack.frames.static_camera_extrinsics`) to obtain
-    ``R_world_to_optical`` for the platform of Chapter 6.
+    ``R_world_to_optical`` for the UBADRON platform.
     """
     return Extrinsics.from_center(R_world_to_optical, camera_center)
 

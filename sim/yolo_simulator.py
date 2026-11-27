@@ -1,6 +1,6 @@
 """Synthetic person detector.
 
-Stands in for the CNN of Section 6.2.1 when no imagery and no weights are
+Stands in for the YOLO detector when no imagery and no weights are
 available.  Each target is modelled as a vertical cylinder; 16 points are taken
 around its bottom rim and 16 around its top rim, projected through the real
 intrinsics *and the real distortion coefficients* with ``cv2.projectPoints``,

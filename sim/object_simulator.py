@@ -1,7 +1,7 @@
 """Ground-truth target generator.
 
 Propagates a target with exactly the constant-velocity model the EKF assumes
-(Eq. 6.2 without the process noise), so the filter's error can be attributed to
+(without the process noise), so the filter's error can be attributed to
 the measurement chain rather than to a model mismatch.
 """
 

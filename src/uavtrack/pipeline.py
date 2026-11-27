@@ -1,6 +1,6 @@
 """Single-target tracking pipeline: detector -> geometry -> EKF -> CSV + overlay.
 
-This is the smallest object that wires the whole chain of Figure 6.1 together
+This is the smallest object that wires the whole chain together
 for one target, and it is the one to read first.  Per frame it
 
 1. obtains a foot-pixel measurement (YOLO, or replayed from a metadata JSONL),

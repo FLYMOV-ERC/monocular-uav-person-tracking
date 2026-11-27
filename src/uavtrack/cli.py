@@ -2,7 +2,7 @@
 
 Keeps the intrinsics resolution, the camera-mount flags and the pose-covariance
 loader in one place so that every entry point exposes the same surface and the
-calibration constants of Chapter 6 are written down exactly once.
+calibration constants are written down only once.
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 
 #: Calibration of the TU Berlin UBADRON camera (Raspberry Pi Global Shutter,
 #: Sony IMX296, 6 mm C-mount lens, 1280x960), from an offline checkerboard
-#: calibration. Chapter 6, "Experimental Platform", quotes these rounded to
+#: calibration. Rounded, they are
 #: fx = 1592.3, fy = 1513.2, cx = 640.5, cy = 434.1.
 DEFAULT_INTRINSICS = CameraIntrinsics(
     fx=1592.257037,
@@ -40,7 +40,7 @@ DEFAULT_INTRINSICS = CameraIntrinsics(
 
 #: Plumb-bob distortion coefficients [k1, k2, p1, p2, k3] of the same
 #: calibration. The strong barrel term k1 = -0.494 is why every measurement is
-#: undistorted before it enters the filter (Section 6.2.2).
+#: undistorted before it enters the filter.
 DEFAULT_DIST_COEFFS = np.array(
     [-0.494101, 0.262606, 0.000923, -0.002056, 0.000000], dtype=float
 )

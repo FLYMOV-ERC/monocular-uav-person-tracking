@@ -3,16 +3,15 @@
 Two things are verified here that unit tests of the individual pieces cannot:
 
 1. The **navigation branch** loads and behaves. The shipped telemetry sample
-   (``data/telemetry/flying_1_telemetry_sync.json``, drone pose only -- see
+   (``data/telemetry/flying_1_telemetry_sync.json``, drone pose only, see
    ``data/README.md``) is run through ``TelemetryPoseProvider`` and the resulting
    camera centres are checked against the recorded altitude, which is the
    assertion that caught the frame bug described in ``docs/coordinate-frames.md``.
 
-2. The **analytic Jacobians** of Eqs. (6.7) and (6.9) match finite
-   differences. Those two matrices are the methodological core of Chapter 6 and
-   are exactly the kind of thing that stays plausibly wrong for a long time: a
-   sign error in the extrinsic Jacobian does not crash anything, it just
-   quietly mis-scales the innovation covariance.
+2. The **analytic Jacobians** (measurement and extrinsic) match finite
+   differences. These two matrices are the core of the method, and an error in
+   them can go unnoticed for a long time: a sign error in the extrinsic Jacobian
+   does not crash anything, it just scales the innovation covariance wrongly.
 """
 
 from __future__ import annotations
@@ -270,7 +269,7 @@ def test_extrinsic_jacobian_matches_finite_differences():
 
 
 def test_attitude_dominates_the_pose_error_channel_at_range():
-    """Section 6.2.4: attitude, not position, dominates at range.
+    """Attitude, not position, dominates at range.
 
     The translational block of ``J_ext`` is ``J_pi``, which falls off as 1/Z.
     The rotational block is ``-J_pi [p]_x``, and the cross-product matrix grows
@@ -278,9 +277,8 @@ def test_attitude_dominates_the_pose_error_channel_at_range():
     grows roughly linearly with range: the same attitude error costs more pixels
     the farther the target is, while the same position error costs fewer.
 
-    (The rotational norm on its own is not monotone -- on the optical axis it is
-    constant, being set by the focal lengths -- so the ratio is what the claim
-    actually says.)
+    (The rotational norm on its own is not monotone, since on the optical axis it
+    is constant and set by the focal lengths, so the claim is about the ratio.)
     """
     extr = sample_extrinsics()
     forward = extr.R_wc.T @ np.array([0.0, 0.0, 1.0])
@@ -307,7 +305,7 @@ def test_attitude_dominates_the_pose_error_channel_at_range():
 
 
 def test_pose_term_inflates_the_innovation_covariance():
-    """The middle term of Eq. (6.10) can only make S larger, never smaller."""
+    """The extrinsic term can only make S larger, never smaller."""
     extr = sample_extrinsics()
     target = np.array([9.0, 4.0, 0.0])
 
