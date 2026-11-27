@@ -183,12 +183,19 @@ def parse_args(argv=None) -> argparse.Namespace:
     flt.add_argument("--extrinsics-cov", type=Path)
     flt.add_argument("--pose-off", action="store_true")
     flt.add_argument(
-        "--max-gap-frames",
-        default=5,
-        type=int,
-        help="Open-loop horizon: after this many frames without a detection the "
-        "filter is re-initialised by ray/plane intersection instead of being "
-        "predicted forward (Section 6.2.3).",
+        "--gate",
+        default=9.21,
+        type=float,
+        help="Chi-square gate on the NIS (99%% for 2 DoF). Detections above it "
+        "do not update the filter. Use 0 to disable.",
+    )
+    flt.add_argument(
+        "--reinit-gap",
+        default=0.5,
+        type=float,
+        help="Seconds without a received or an accepted detection after which "
+        "the filter is re-initialized from the current detection. Use 0 to "
+        "disable.",
     )
 
     parser.add_argument(
@@ -248,6 +255,8 @@ def main(argv=None) -> int:
             sigma_init_vel=args.sigma_init_vel,
             z_ground=args.z_ground,
             extrinsics_cov=extrinsics_cov,
+            gate_threshold=args.gate if args.gate > 0 else None,
+            reinit_gap_s=args.reinit_gap if args.reinit_gap > 0 else None,
         ),
     )
 
@@ -279,7 +288,6 @@ def main(argv=None) -> int:
         )
 
     frame_idx = 0
-    frames_since_detection = 0
     prev_time: Optional[float] = None
 
     try:
@@ -337,19 +345,11 @@ def main(argv=None) -> int:
                         np.array([[u, v]]), intrinsics, dist_coeffs
                     )[0]
                 foot = (float(u), float(v))
-                stale = frames_since_detection > args.max_gap_frames
-                if not tracker.initialized or stale:
-                    # Past the open-loop horizon the stale velocity is discarded
-                    # and the state is re-anchored to the current measurement.
-                    tracker.reset(foot, extrinsics)
-                elif tracker.update(foot, extrinsics):
+                if tracker.step(foot, extrinsics, rel_time) in ("update", "reject"):
                     nis = tracker.last_debug.get("nis", float("nan"))
                     innovation = tracker.last_debug.get(
                         "innovation_norm", float("nan")
                     )
-                frames_since_detection = 0
-            else:
-                frames_since_detection += 1
 
             if csv_writer is not None:
                 csv_writer.writerow(

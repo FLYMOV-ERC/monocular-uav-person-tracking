@@ -72,6 +72,17 @@ class EKFConfig:
     extrinsics_cov:
         6x6 pose covariance ``Sigma`` (rotation block first, then translation),
         or ``None`` to disable the extrinsic term entirely.
+    gate_threshold:
+        Chi-square validation gate on the NIS, used by :meth:`EKFTracker.step`.
+        A detection with NIS above it is not used to update the filter.  9.21
+        is the 99% quantile of chi-square with 2 degrees of freedom.  ``None``
+        disables the gate.
+    reinit_gap_s:
+        Re-initialization time, seconds, used by :meth:`EKFTracker.step`.  The
+        filter is re-initialized from the current detection when no detection
+        was received for longer than this, or when the detections of the last
+        ``reinit_gap_s`` seconds were all rejected by the gate.  ``None``
+        disables it.
     """
 
     sigma_acc: float = 0.5
@@ -81,6 +92,8 @@ class EKFConfig:
     sigma_init_vel: float = 1.0
     z_ground: float = 0.0
     extrinsics_cov: Optional[np.ndarray] = None
+    gate_threshold: Optional[float] = None
+    reinit_gap_s: Optional[float] = None
 
 
 class EKFTracker:
@@ -93,6 +106,9 @@ class EKFTracker:
         self.covariance = np.eye(4, dtype=float)
         self.initialized = False
         self.last_debug: Dict[str, float] = {}
+        self.last_action = ""
+        self._last_meas_t: Optional[float] = None
+        self._last_accept_t: Optional[float] = None
 
     # ------------------------------------------------------------------ init
 
@@ -246,6 +262,74 @@ class EKFTracker:
             nis,
         )
         return True
+
+    def nis(self, z_meas: Tuple[float, float], extr: Extrinsics) -> Optional[float]:
+        """NIS of a measurement against the current prediction, without updating.
+
+        Returns ``None`` if the filter is not initialized or the prediction is
+        degenerate.
+        """
+        if not self.initialized:
+            return None
+        core = self._measurement_core(extr)
+        if core is None:
+            return None
+        z_pred, pc = core
+        H = self._measurement_jacobian(extr, pc)
+        innovation = np.asarray(z_meas, dtype=float) - z_pred
+        S = self.innovation_covariance(extr, pc, H)
+        try:
+            return float(innovation @ np.linalg.solve(S, innovation))
+        except np.linalg.LinAlgError:
+            return None
+
+    def step(self, z_meas: Tuple[float, float], extr: Extrinsics, t: float) -> str:
+        """Handle one detection at time ``t`` (seconds) with gate and re-init.
+
+        Call :meth:`predict` first, as for :meth:`update`.  The detection
+        initializes the filter if there is no track yet, or if no detection was
+        received in the last ``reinit_gap_s`` seconds.  Otherwise its NIS is
+        tested against ``gate_threshold``.  A detection inside the gate updates
+        the filter.  One outside the gate is rejected, unless no detection was
+        accepted in the last ``reinit_gap_s`` seconds, in which case the filter
+        is re-initialized from it.
+
+        Returns what was done: ``"init"``, ``"update"``, ``"reject"``,
+        ``"reinit"`` or ``"skip"`` (geometry failed).  The same value is kept in
+        :attr:`last_action`.
+        """
+        gap = self.cfg.reinit_gap_s
+        stale = (
+            gap is not None
+            and self._last_meas_t is not None
+            and t - self._last_meas_t > gap
+        )
+        self._last_meas_t = t
+        if not self.initialized or stale:
+            action = "init" if self.reset(z_meas, extr) else "skip"
+        else:
+            action = "update"
+            gate = self.cfg.gate_threshold
+            if gate is not None:
+                nis = self.nis(z_meas, extr)
+                if nis is not None and nis > gate:
+                    lost = (
+                        gap is not None
+                        and self._last_accept_t is not None
+                        and t - self._last_accept_t > gap
+                    )
+                    if lost:
+                        action = "reinit" if self.reset(z_meas, extr) else "skip"
+                    else:
+                        action = "reject"
+                        self.last_debug = {"nis": nis}
+            if action == "update" and not self.update(z_meas, extr):
+                action = "skip"
+        if action in ("init", "update", "reinit"):
+            self._last_accept_t = t
+        self.last_action = action
+        logger.debug("Step t=%.3f pixel=%s -> %s", t, z_meas, action)
+        return action
 
     @property
     def position(self) -> np.ndarray:

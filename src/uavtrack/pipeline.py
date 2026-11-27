@@ -175,7 +175,7 @@ class TrackingPipeline:
 
             if self.tracker.initialized:
                 self.tracker.predict(dt)
-            self._ingest_measurement(measurement, extr)
+            self._ingest_measurement(measurement, extr, rel_time)
 
             estimate_pixel = None
             if self.tracker.initialized:
@@ -228,16 +228,13 @@ class TrackingPipeline:
         return self.detector.detect(frame, frame_idx)
 
     def _ingest_measurement(
-        self, measurement: Optional[Measurement], extr: Extrinsics
+        self, measurement: Optional[Measurement], extr: Extrinsics, t: float
     ) -> None:
         if measurement is None or measurement.feet is None:
             return
-        if not self.tracker.initialized:
-            if not self.tracker.reset(measurement.feet, extr):
-                logger.debug("Reset skipped: ray/ground intersection failed.")
-            return
-        if not self.tracker.update(measurement.feet, extr):
-            logger.debug("Update skipped for measurement %s", measurement.feet)
+        action = self.tracker.step(measurement.feet, extr, t)
+        if action in ("skip", "reject"):
+            logger.debug("Measurement %s: %s", measurement.feet, action)
 
     def _draw_overlay(
         self,
