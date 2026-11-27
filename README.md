@@ -233,8 +233,8 @@ python scripts/track_multi_target.py \
 
 Detections are cached per (video, pose source, weights), so re-tuning the filter
 does not re-run inference. `--pose-off` reproduces the ablation; `--sigma-pose`
-sets the isotropic pose-uncertainty scale (default `1e-3`, the value calibrated
-from the NIS in Section 6.3.3); `--extrinsics-cov` takes a real 6×6 matrix if
+sets the standard deviation of the isotropic pose uncertainty (default `3.87e-3`,
+so that `sigma_pose² = 1.5e-5`, the variance calibrated from the NIS); `--extrinsics-cov` takes a real 6×6 matrix if
 your navigation solution publishes one.
 
 ### From a rosbag

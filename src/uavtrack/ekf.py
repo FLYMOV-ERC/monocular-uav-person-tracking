@@ -42,6 +42,9 @@ def isotropic_pose_covariance(sigma_pose: float) -> np.ndarray:
     three the translational one (m).  Isotropy is a modelling convenience, not a
     physical claim: the TU Berlin navigation solution does not publish its own
     covariance, so a single scale is calibrated a posteriori from the NIS.
+
+    ``sigma_pose`` is a standard deviation.  The calibrated variance on the
+    flight data is 1.5e-5, so pass ``sigma_pose = 1.5e-5 ** 0.5``.
     """
     return float(sigma_pose) ** 2 * np.eye(6)
 

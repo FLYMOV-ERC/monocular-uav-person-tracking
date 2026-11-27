@@ -116,8 +116,8 @@ redistributed, so nothing here reproduces that figure; `sim/mot_simulator.py`
 measures the same mechanism on synthetic data, and the README reports what it
 actually produces (mean NIS 1.48 with the term on, 6.82 with `--pose-off`).
 
-On the tracking scripts, set it with `--sigma-pose` (isotropic, default `1e-3`,
-the calibrated value) or `--extrinsics-cov` (a real 6×6 matrix). `--pose-off`
+On the tracking scripts, set it with `--sigma-pose` (isotropic standard deviation,
+default `3.87e-3`, so that `sigma_pose² = 1.5e-5`, the calibrated variance) or `--extrinsics-cov` (a real 6×6 matrix). `--pose-off`
 drops the term. The simulator instead derives `Σ` from the platform-pose error it
 injects (`--nav-att-sigma-deg`, `--nav-pos-sigma`), so that model and truth agree.
 

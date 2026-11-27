@@ -179,7 +179,14 @@ def parse_args(argv=None) -> argparse.Namespace:
     flt.add_argument("--sigma-meas", default=10.0, type=float)
     flt.add_argument("--sigma-init-pos", default=5.0, type=float)
     flt.add_argument("--sigma-init-vel", default=1.0, type=float)
-    flt.add_argument("--sigma-pose", default=1e-3, type=float)
+    flt.add_argument(
+        "--sigma-pose",
+        default=1.5e-5**0.5,
+        type=float,
+        help="Standard deviation of the isotropic pose uncertainty, "
+        "Sigma = sigma^2 I_6. The default (3.87e-3) is the variance 1.5e-5 "
+        "calibrated from the NIS on the flight data.",
+    )
     flt.add_argument("--extrinsics-cov", type=Path)
     flt.add_argument("--pose-off", action="store_true")
     flt.add_argument(

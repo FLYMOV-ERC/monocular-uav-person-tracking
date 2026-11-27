@@ -216,9 +216,10 @@ ASPN topic, which is already ENU. Do not mix the two without converting.
 
 **`Sigma` was never measured.** Section 6.2.4 is explicit: the onboard
 LiDAR-inertial solution publishes a pose but no covariance, so `Sigma` is modelled
-as constant and isotropic, `sigma_pose² · I₆`, with the single scale calibrated a
-posteriori from the NIS (≈ 1e-3). The isotropy is a modelling convenience, not a
+as constant and isotropic, `sigma_pose² · I₆`, with the single variance calibrated a
+posteriori from the NIS (`sigma_pose² = 1.5e-5`). The isotropy is a modelling convenience, not a
 claim about the navigation system. The source scripts disagreed on the value
-(0.5, 0.1, and an arbitrary matrix from a CLI flag); `--sigma-pose` defaults to
-`1e-3`, the calibrated value, and `--extrinsics-cov` accepts a real 6×6 matrix
-for anyone whose estimator does publish one.
+(0.5, 0.1, and an arbitrary matrix from a CLI flag). `--sigma-pose` takes the
+standard deviation and defaults to `3.87e-3`, the square root of the calibrated
+variance, and `--extrinsics-cov` accepts a real 6×6 matrix for anyone whose
+estimator does publish one.
