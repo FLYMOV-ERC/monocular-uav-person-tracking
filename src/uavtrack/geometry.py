@@ -115,7 +115,7 @@ def build_world_to_camera(
     The rotation must be supplied explicitly; this function applies no mount
     convention of its own.  Use :func:`uavtrack.frames.world_to_optical` (or
     :func:`uavtrack.frames.static_camera_extrinsics`) to obtain
-    ``R_world_to_optical`` for the UBADRON platform.
+    ``R_world_to_optical`` for the TU Berlin X500.
     """
     return Extrinsics.from_center(R_world_to_optical, camera_center)
 

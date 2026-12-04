@@ -1,4 +1,4 @@
-"""Figures 3 to 5 of the paper (proposed filter, flight 1), drawn with
+"""Figures 3 and 4 of the paper (proposed filter, flight 1), drawn with
 paper_figs.py.  It is the same run as the "proposed" configuration of
 final_runs.py; only the figure styling differs.  Writes fig_paper_stats.json.
 

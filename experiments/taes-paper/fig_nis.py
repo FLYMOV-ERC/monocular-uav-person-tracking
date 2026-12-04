@@ -28,8 +28,10 @@ def series(name):
         np.array([r["frac"] for r in runs]), runs
 
 
-fig, (a, b) = plt.subplots(2, 1, figsize=(3.45, 4.1), sharex=True,
-                           gridspec_kw=dict(hspace=0.12))
+# the two panels side by side, to save height in the column
+plt.rcParams.update({"font.size": 7})
+fig, (a, b) = plt.subplots(1, 2, figsize=(3.5, 1.75),
+                           gridspec_kw=dict(wspace=0.42))
 for name, c, mk, ls, lab in (("f1_corrected", C1, "o", "-", "Flight 1 (calibration)"),
                              ("f2_onboard", C2, "s", "--", "Flight 2 (test)")):
     x, m, med, fr, runs = series(name)
@@ -42,22 +44,23 @@ for name, c, mk, ls, lab in (("f1_corrected", C1, "o", "-", "Flight 1 (calibrati
 
 a.axhspan(lo, hi, color="#d9d8d2", zorder=1, lw=0)
 a.axhline(2, color=MUTED, lw=0.8, zorder=2)
-a.text(2.2e-6, 1.75, "$\\chi^2_2$ mean\n(95% interval)", color=MUTED, fontsize=7, ha="left", va="top")
+a.text(2.2e-6, 1.6, "$\\chi^2_2$ mean\n(95% int.)", color=MUTED, fontsize=6, ha="left", va="top")
 a.set_yscale("log"); a.set_ylabel("mean in-view NIS")
-a.legend(frameon=False, fontsize=7, loc="upper right", bbox_to_anchor=(1.0, 0.88))
+h, l = a.get_legend_handles_labels()
+b.legend(h, l, frameon=False, fontsize=6, loc="center right", bbox_to_anchor=(1.03, 0.6))
 b.axhline(0.95, color=MUTED, lw=0.8)
-b.text(9e-5, 0.935, "95%", color=MUTED, fontsize=7, ha="right", va="top")
+b.text(9e-5, 0.935, "95%", color=MUTED, fontsize=6, ha="right", va="top")
 b.set_ylabel("fraction of NIS below 5.99"); b.set_ylim(0.35, 1.02)
 for ax in (a, b):
     ax.set_xscale("log")
     ax.axvline(SEL, color=INK, lw=0.8, ls=":")
     ax.grid(True, which="major", color=GRID, lw=0.6); ax.set_axisbelow(True)
     for s in ("top", "right"): ax.spines[s].set_visible(False)
-b.text(SEL * 1.08, 0.40, "calibrated\non flight 1", fontsize=7, color=INK, va="bottom")
-b.set_xticks([X_OFF, 1e-5, 1e-4])
-b.set_xticklabels(["off", r"$10^{-5}$", r"$10^{-4}$"])
-b.set_xlabel(r"pose variance $\sigma^2_{\mathrm{pose}}$ (rad$^2$, m$^2$)")
-a.text(0.98, 0.97, "(a)", transform=a.transAxes, fontsize=8, va="top", ha="right")
-b.text(0.98, 0.60, "(b)", transform=b.transAxes, fontsize=8, va="top", ha="right")
+    ax.set_xticks([X_OFF, 1e-5, 1e-4])
+    ax.set_xticklabels(["off", r"$10^{-5}$", r"$10^{-4}$"])
+    ax.set_xlabel(r"$\sigma^2_{\mathrm{pose}}$ (rad$^2$, m$^2$)")
+b.text(SEL * 1.08, 0.40, "calibrated\non flight 1", fontsize=6, color=INK, va="bottom")
+a.set_title("(a)", fontsize=7, pad=3)
+b.set_title("(b)", fontsize=7, pad=3)
 fig.savefig(out, bbox_inches="tight")
 print("saved", out)

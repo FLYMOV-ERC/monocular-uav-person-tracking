@@ -2,7 +2,7 @@
 
 These scripts produce the flight results of the paper: the calibration of the
 pose variance, the accuracy and consistency tables, the second flight, and
-Figures 3 to 6.
+Figures 3 to 5.
 
 Like the scripts in [`../cap6-board-revision`](../cap6-board-revision), they need
 the TU Berlin flight recordings, the stored detections and the manual ground
@@ -31,8 +31,9 @@ The same rules are in the library as `uavtrack.ekf.EKFTracker.step` and in
 | `calibration.py` | the tracker with gate and re-initialization; sweeps the pose variance (and, as a baseline, `R_cam` without the extrinsic term) and picks the value whose in-view mean NIS is closest to 2, on the whole flight and on each half |
 | `final_runs.py` | flight 1 with the configurations compared in the paper; writes `final_flight1.json` |
 | `flight2.py` | flight 2 as an independent consistency test, with the flight-1 variance; also estimates the correction applied to the onboard poses |
-| `fig_nis.py` | Figure 6, mean NIS against the pose variance on both flights |
-| `fig_paper.py`, `paper_figs.py` | Figures 3 to 5 (trajectory, error over time, error against range) |
+| `fig_nis.py` | Figure 5, mean NIS against the pose variance on both flights |
+| `fig_paper.py`, `paper_figs.py` | Figures 3 and 4 (trajectory, then error over time, its distribution and the error of the manual-annotation baseline against range) |
+| `tau_gap.py` | the proposed filter on flight 1 with other values of the re-initialization time (0.25, 1 and 2 s) |
 
 ## Running
 
@@ -51,6 +52,7 @@ python final_runs.py  $CODE $DATA out/final $DET1 out/figs
 python flight2.py     $CODE $DATA out/flight2 $DET1 $DET2
 python fig_nis.py     out/flight2/flight2_results.json out/figs/nis_consistency.pdf
 python fig_paper.py   $CODE $DATA out/figpaper $DET1 out/figs
+python tau_gap.py     $CODE $DATA out/tau_gap $DET1
 ```
 
 The detections come from a YOLO11s model trained on VisDrone, SARD and HERIDAL.
@@ -76,6 +78,18 @@ filter (`../cap6-board-revision/verify_projection.py`) gives a median of 1.05 m.
 
 Flight 2, `flight2.py`, with the same variance: mean NIS 1.74, and 96% of the
 samples below 5.99.
+
+Re-initialization time, `tau_gap.py`, flight 1 with the target in view:
+
+| tau_gap | median | RMSE | mean NIS |
+|---|---|---|---|
+| 0.25 s | 1.27 | 1.98 | 1.62 |
+| 0.5 s (paper) | 1.27 | 2.21 | 2.01 |
+| 1 s | 1.39 | 4.73 | 51.9 |
+| 2 s | 1.48 | 8.31 | 100 |
+
+With 1 s and more the prediction drifts after some yaw turns, the true
+detections are rejected by the gate, and the track takes longer to recover.
 
 These values were checked by running the scripts from this folder on the
 original data.

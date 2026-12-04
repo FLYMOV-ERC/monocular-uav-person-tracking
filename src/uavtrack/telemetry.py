@@ -68,7 +68,7 @@ class TelemetryPoseProvider:
         telemetry_path:
             Path to ``telemetry_sync.json``.
         mount:
-            Camera mount; defaults to the UBADRON platform (0.21 m below the
+            Camera mount; defaults to the TU Berlin X500 (0.21 m below the
             body origin, pitched 10 degrees down).
         use_altitude_agl:
             When ``True`` (default) the ``altitude_agl`` field is used as the

@@ -15,8 +15,8 @@ Body ``B``:    FLU, ``x`` forward, ``y`` left, ``z`` up.  This is the frame the
 Optical ``O``: OpenCV, ``x`` right, ``y`` down, ``z`` forward along the optical
                axis.  Pixels come from ``u = fx X/Z + cx``.
 
-Camera mount (TU Berlin UBADRON)
---------------------------------
+Camera mount (TU Berlin X500)
+-----------------------------
 The camera sits in a pod 0.21 m below the body origin and is pitched
 10 degrees down from the horizontal.  In the FLU body frame this is
 ``offset_body = (0, 0, -0.21)`` metres and a positive ``pitch_deg`` of 10.
@@ -221,7 +221,7 @@ def camera_extrinsics(
     R_body_to_world:
         3x3 rotation taking body (FLU) vectors into the world frame.
     mount:
-        Camera mount; defaults to the UBADRON platform (0.21 m below the body
+        Camera mount; defaults to the TU Berlin X500 (0.21 m below the body
         origin, pitched 10 degrees down).
     """
     mount = mount or CameraMount()
@@ -255,7 +255,7 @@ def camera_extrinsics_from_telemetry(
         ``z = ground_z`` instead (``-0.56`` m for the TU Berlin sports-hall
         recordings; see ``docs/conventions.md``).
     mount:
-        Camera mount; defaults to the UBADRON platform.
+        Camera mount; defaults to the TU Berlin X500.
 
     Returns
     -------

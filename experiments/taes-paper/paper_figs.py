@@ -1,4 +1,4 @@
-"""Plotting module for Figures 3 to 5 of the paper (flight 1).  Run it through
+"""Plotting module for Figures 3 and 4 of the paper (flight 1).  Run it through
 fig_paper.py.
 
 The statistics are computed exactly as in ../cap6-board-revision/cap6_figs_v2.py,
@@ -159,10 +159,12 @@ def main():
     )
 
     # ============ FIG 1: trajectory ============
-    plt.rcParams.update({"font.family": "serif", "font.size": 8,
-                         "legend.fontsize": 7.5, "axes.titlesize": 8.5})
+    # small canvas, so that the fonts stay readable at about 0.7 of the
+    # column width
+    plt.rcParams.update({"font.family": "serif", "font.size": 6.5,
+                         "legend.fontsize": 6, "axes.titlesize": 7})
     tin = traj[vis]; tout = traj[~vis]
-    fig, ax = plt.subplots(figsize=(3.45, 3.35))
+    fig, ax = plt.subplots(figsize=(2.45, 2.35))
     ax.plot(TATAMI[:, 0], TATAMI[:, 1], "--", color="0.45", lw=1.0,
             label="mat edge")
     ax.plot(gt_xy[:, 0], gt_xy[:, 1], "-", color="forestgreen", lw=0.8, alpha=0.55, zorder=2)
@@ -183,16 +185,17 @@ def main():
                    alpha=0.7, zorder=3, label="estimate (not in view)")
         n_off = int(((tout[:, 1] < 5.5) | (tout[:, 1] > 22.5) |
                      (tout[:, 2] < -3.5) | (tout[:, 2] > 12.5)).sum())
-    ax.plot(tin[0, 1], tin[0, 2], "^", color="k", ms=6, label="start", zorder=6)
-    ax.plot(tin[-1, 1], tin[-1, 2], "s", color="k", ms=5, label="end", zorder=6)
+    ax.plot(tin[0, 1], tin[0, 2], "^", color="k", ms=4.5, label="start", zorder=6)
+    ax.plot(tin[-1, 1], tin[-1, 2], "s", color="k", ms=3.8, label="end", zorder=6)
     cb = fig.colorbar(lc, ax=ax, fraction=0.046, pad=0.03); cb.set_label("flight time [s]")
     ax.set_xlabel("East $x$ [m]"); ax.set_ylabel("North $y$ [m]")
     ax.set_aspect("equal"); ax.grid(alpha=0.3)
     ax.set_xlim(5.5, 22.5); ax.set_ylim(-3.5, 12.5)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=3, fontsize=7,
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=3, fontsize=5.8,
               frameon=False, handletextpad=0.3, columnspacing=0.7, handlelength=1.4)
     fig.savefig(os.path.join(DISS, "tracking_traj.pdf"), bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
+    plt.rcParams.update({"font.size": 8, "legend.fontsize": 7.5, "axes.titlesize": 8.5})
     stats["n_excluded_offaxes"] = n_off
     stats["n_excluded"] = int(len(tout))
 
@@ -203,15 +206,26 @@ def main():
     yr = np.abs(np.gradient(np.degrees(yaw_un), pts))
     m = (pts >= traj[0, 0] - 1) & (pts <= traj[-1, 0] + 1)
 
-    fig, ax = plt.subplots(1, 2, figsize=(7.1, 2.45),
-                           gridspec_kw=dict(width_ratios=[1.55, 1]))
+    # (a) error over time, (b) its distribution, (c) error of the
+    # manual-annotation baseline against range
+    fig, ax = plt.subplots(1, 3, figsize=(7.1, 2.4),
+                           gridspec_kw=dict(width_ratios=[1.5, 0.82, 0.9]))
     a = ax[0]
     # all samples: thick gray line underneath; it shows only where it differs
-    # from the in-view curve, that is, inside the out-of-view intervals
-    a.plot(et, errs, "-", color="0.55", lw=2.2, zorder=2, label="all samples")
+    # from the in-view curve, that is, inside the out-of-view intervals.
+    # Lines are broken where consecutive annotations are more than GAP_S apart,
+    # so that no straight segment is drawn across a gap in the annotations.
+    GAP_S = 2.0
+    brk = np.r_[False, np.diff(et) > GAP_S]
+    e_all = np.asarray(errs, float)
     e_in = np.where(inview, errs, np.nan)
-    a.plot(et, e_in, "-", color="firebrick", lw=1.1, zorder=3, label="target in view")
-    a.plot(et[inview], errs[inview], "o", color="firebrick", ms=1.8, zorder=4)
+    ins = np.where(brk)[0]
+    xs = np.insert(et.astype(float), ins, np.nan)
+    a.plot(xs, np.insert(e_all, ins, np.nan), "-", color="0.55", lw=2.2, zorder=2,
+           label="all samples")
+    a.plot(xs, np.insert(e_in, ins, np.nan), "-", color="firebrick", lw=0.8, zorder=3)
+    a.plot(et[inview], errs[inview], "o", color="firebrick", ms=2.4, zorder=4,
+           label="target in view")
     for i, (lo, hi) in enumerate(_spans(et, ~inview)):
         a.axvspan(lo, hi, color="0.72", alpha=0.6, zorder=0, lw=0,
                   label="target out of view" if i == 0 else None)
@@ -227,21 +241,43 @@ def main():
     a2.tick_params(axis="y", labelcolor="steelblue")
     a.set_title("(a) Error and yaw rate over time")
     a.set_zorder(a2.get_zorder() + 1); a.patch.set_visible(False)
-    a.legend(loc="upper right", ncol=2, framealpha=0.9)
+    a.set_ylim(-0.4, 15.5)
+    a.legend(loc="upper right", ncol=2, framealpha=0.9, fontsize=6)
 
     b = ax[1]
-    for e, c, lw, lab, key in ((errs, "0.55", 2.2, "all samples", "all"),
-                               (errs[inview], "firebrick", 1.1, "target in view", "in_view")):
+    # the two curves almost coincide, so the in-view one is drawn thick and the
+    # all-samples one dashed on top of it, to keep both visible
+    for e, c, ls, lw, z, lab in ((errs[inview], "firebrick", "-", 2.0, 2, "in view"),
+                                 (errs, "k", "--", 0.9, 3, "all")):
         se = np.sort(e); cdf = np.arange(1, len(se) + 1) / len(se)
-        b.plot(se, cdf, "-", color=c, lw=lw,
+        b.plot(se, cdf, ls, color=c, lw=lw, zorder=z,
                label=f"{lab} ($n={len(se)}$)")
     b.plot([], [], ":", color="k", lw=0.8,
-           label=f"median in view ({stats['in_view']['median']:.2f} m)")
+           label=f"median in view\n({stats['in_view']['median']:.2f} m)")
     b.axvline(stats["in_view"]["median"], ls=":", color="k", lw=0.8)
     b.set_xscale("log")
     b.set_xlabel("ground-plane error [m]"); b.set_ylabel("empirical CDF")
     b.set_title("(b) Error distribution"); b.grid(alpha=0.3)
-    b.legend(loc="upper left", fontsize=7)
+    b.set_ylim(-0.03, 1.5); b.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])   # room for the legend
+    b.legend(loc="upper left", fontsize=6, framealpha=0.9, ncol=1)
+
+    c = ax[2]
+    c.plot(dgeo, egeo, "o", ms=2.0, color="steelblue", alpha=0.6, label="annotated frame")
+    edges_c = np.array([9, 11, 13, 15, 17, 19, 21, 24.5])
+    ctr_c, med_c, lo_c, hi_c = [], [], [], []
+    for i in range(len(edges_c) - 1):
+        mm = (dgeo >= edges_c[i]) & (dgeo < edges_c[i + 1])
+        if mm.sum() >= 3:
+            ctr_c.append(0.5 * (edges_c[i] + edges_c[i + 1]))
+            med_c.append(np.median(egeo[mm]))
+            lo_c.append(np.percentile(egeo[mm], 25))
+            hi_c.append(np.percentile(egeo[mm], 75))
+    c.fill_between(ctr_c, lo_c, hi_c, color="firebrick", alpha=0.18, label="25th to 75th pct.")
+    c.plot(ctr_c, med_c, "-o", color="firebrick", lw=1.4, ms=3.0, label="median per bin")
+    c.set_xlabel("ground range [m]"); c.set_ylabel("baseline error [m]")
+    c.set_title("(c) Baseline vs. range"); c.grid(alpha=0.3)
+    c.set_ylim(0, 3.6)
+    c.legend(loc="upper left", fontsize=6, framealpha=0.9)
     fig.tight_layout(); fig.savefig(os.path.join(DISS, "tracking_errors.pdf")); plt.close(fig)
 
     # ============ FIG 3: error vs range ============
@@ -261,11 +297,6 @@ def main():
     ax.fill_between(ctr, lo, hi, color="firebrick", alpha=0.18,
                     label="25th to 75th percentile")
     ax.plot(ctr, med, "-o", color="firebrick", lw=1.4, ms=3.5, label="median per bin")
-    cq = np.polyfit(dgeo, egeo, 2)
-    xq = np.linspace(dgeo.min(), dgeo.max(), 200)
-    ax.plot(xq, np.polyval(cq, xq), "--", color="k", lw=1.1, alpha=0.8,
-            label="quadratic fit")
-    stats["range_quadratic"] = [float(c) for c in cq]
     ax.set_xlabel("ground range from camera to target [m]")
     ax.set_ylabel("error without filter [m]")
     ax.grid(alpha=0.3); ax.legend(loc="upper left", framealpha=0.9)

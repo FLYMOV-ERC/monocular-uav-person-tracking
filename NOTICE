@@ -93,10 +93,10 @@ datasets nor any model trained on them is distributed here.
 Data and attribution
 ================================================================================
 
-The UBADRON platform, its LiDAR-inertial navigation stack and the raw flight
-recordings behind Chapter 6 belong to the UBADRON team at the Chair of Flight
-Guidance and Air Transport, Technische Universitat Berlin (UBASWARM project,
-internal designation FF / project_faf2).
+The flight platform (a customized Holybro X500 quadrotor), its LiDAR-inertial
+navigation stack and the raw flight recordings belong to the UBASWARM team at
+the Chair of Flight Guidance and Air Transport, Technische Universitat Berlin
+(internal designation FF / project_faf2).
 
 This repository does contain derived products of those recordings, and states so
 rather than leaving it implicit: a per-frame pose series (altitude_agl,

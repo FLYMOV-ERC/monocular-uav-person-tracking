@@ -79,11 +79,11 @@ the entry points. Also the gimbal bring-up scripts in `tools/gimbal/`, from the
 same stay at TU Berlin. The gate, the re-initialization rule, the calibration of
 the pose variance and the analysis scripts of the paper were added for the paper.
 
-TU Berlin owns the UBADRON platform, developed within the UBASWARM project
-(FF / `project_faf2`) by the team of the Chair of Flight Guidance and Air
+TU Berlin owns the flight platform, a customized Holybro X500 quadrotor of the
+UBASWARM team (FF / `project_faf2`) of the Chair of Flight Guidance and Air
 Transport, led by Prof. Maarten Uijt de Haag, its onboard navigation (KISS-ICP on
 a Livox Mid-360 LiDAR, with the attitude of the inertial unit), and the raw flight
-recordings. None of that is licensed by this repository. The UBADRON team already
+recordings. None of that is licensed by this repository. The UBASWARM team already
 had a person detector and needed a tracker, which is how the collaboration
 started.
 
@@ -313,7 +313,7 @@ AGPL-3.0-or-later. The detector front end imports Ultralytics YOLO, which is
 AGPL-3.0, and code that links against it inherits that license. See `LICENSE`
 for the text and `NOTICE` for the third-party dependencies and their licenses.
 
-The UBADRON platform, its navigation and the raw recordings belong to TU Berlin
+The flight platform, its navigation and the raw recordings belong to TU Berlin
 and are not covered by this license. The per-frame pose series and the surveyed
 geometry in `data/` are published with permission for the tracker work. They are
 data, not code, and the AGPL above covers the software.

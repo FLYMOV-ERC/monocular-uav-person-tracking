@@ -27,7 +27,7 @@ except ImportError:  # pragma: no cover
 logger = logging.getLogger(__name__)
 
 
-#: Calibration of the TU Berlin UBADRON camera (Raspberry Pi Global Shutter,
+#: Calibration of the camera of the TU Berlin X500 (Raspberry Pi Global Shutter,
 #: Sony IMX296, 6 mm C-mount lens, 1280x960), from an offline checkerboard
 #: calibration. Rounded, they are
 #: fx = 1592.3, fy = 1513.2, cx = 640.5, cy = 434.1.

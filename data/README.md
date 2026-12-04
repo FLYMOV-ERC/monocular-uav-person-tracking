@@ -8,10 +8,10 @@ to be readable and testable.
 These files are derived from flights that belong to someone else, so this is
 stated here.
 
-The UBADRON platform, its LiDAR-inertial navigation and the raw recordings
-belong to TU Berlin (Chair of Flight Guidance and Air Transport, UBASWARM project,
-internal designation FF / `project_faf2`). They are not licensed by this
-repository.
+The flight platform (a customized Holybro X500 quadrotor), its LiDAR-inertial
+navigation and the raw recordings belong to TU Berlin (Chair of Flight Guidance
+and Air Transport, UBASWARM team, internal designation FF / `project_faf2`).
+They are not licensed by this repository.
 
 What is included:
 
@@ -113,7 +113,7 @@ provide your own video.
 | The manual ground-truth annotations of flight 1 | 135 hand-annotated frames of a person walking, made on the footage that is not distributed. |
 | Detection caches, rendered outputs, `.npz`/`.npy` files from runs | Can be regenerated, and are derived from the images that are not distributed. |
 
-For access to the recordings, contact the UBADRON team at the Chair of Flight
+For access to the recordings, contact the UBASWARM team at the Chair of Flight
 Guidance and Air Transport, TU Berlin. This repository cannot grant it.
 
 To run something end to end with no data at all, use `sim/mot_simulator.py`.
